@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="theme-color" content="#010205">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="S.C.O.S">
+    <title>S.C.O.S | نظام الإدارة المركزية الذكية</title>
+    <meta name="description" content="Smart Campus Operating System - نظام التحكم والمراقبة الذكي للحرم الجامعي">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body id="main-body">
+
+    <!-- Floating Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Page Transition Overlay -->
+    <div class="page-transition" id="pageTransition"></div>
+
+    <!-- Boot Screen -->
+    <div id="boot-screen">
+        <div class="boot-logo">
+            <i class="fa-solid fa-network-wired"></i>
+        </div>
+        <div class="boot-title">S.C.O.S | نظام الإدارة المركزية</div>
+        <p class="boot-sub">يرجى اختيار رتبة المستخدم للدخول إلى المنظومة</p>
+
+        <div class="boot-grid">
+            <button class="t-btn" onclick="initSystem('admin')"><i class="fa-solid fa-crown"
+                    style="margin-left:6px;color:var(--gold)"></i>المهندس علي (Full Access)</button>
+            <button class="t-btn" onclick="initSystem('head')"><i class="fa-solid fa-user-tie"
+                    style="margin-left:6px;color:var(--blue)"></i>رئيس القسم (Monitoring)</button>
+            <button class="t-btn" onclick="initSystem('security')"><i class="fa-solid fa-shield-halved"
+                    style="margin-left:6px;color:var(--green)"></i>أمن الجامعة (Security)</button>
+            <button class="t-btn" onclick="initSystem('worker')"><i class="fa-solid fa-wrench"
+                    style="margin-left:6px;color:var(--gold)"></i>المسؤول الفني (Utility)</button>
+        </div>
+
+        <div class="boot-progress" id="bootProgress">
+            <div class="boot-progress-bar" id="bootBar"></div>
+        </div>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="side-nav">
+        <button id="nav-all" class="nav-btn active" onclick="showView('all', this)"><i
+                class="fa-solid fa-table-cells-large"></i><span>الرئيسية</span></button>
+        <button id="nav-infra" class="nav-btn" onclick="showView('infra', this)"><i
+                class="fa-solid fa-faucet-drip"></i><span>البنية والري</span></button>
+        <button id="nav-security" class="nav-btn" onclick="showView('security', this)"><i
+                class="fa-solid fa-shield-halved"></i><span>الأمن الذكي</span></button>
+        <button id="nav-emergency" class="nav-btn" onclick="showView('emergency', this)"><i
+                class="fa-solid fa-triangle-exclamation"></i><span>الطوارئ</span></button>
+        <button id="nav-power" class="nav-btn" onclick="showView('power', this)"><i
+                class="fa-solid fa-bolt"></i><span>الطاقة</span></button>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <nav class="main-nav">
+            <div>
+                <div id="clock" class="nav-clock">00:00:00</div>
+                <div id="server-status" class="nav-status">[ SYSTEM_LINK: OFFLINE ]</div>
+            </div>
+            <div class="nav-center">
+                <div class="nav-center-title">جامعة التقنية الجنوبية</div>
+                <div class="nav-center-sub">الكلية التقنية الهندسية - البصرة</div>
+            </div>
+            <div class="nav-user" style="display: flex; align-items: center; gap: 15px;">
+                <button class="t-btn" id="themeToggleBtn"
+                    style="padding: 0; min-height: auto; width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center;"
+                    onclick="toggleTheme()" title="تبديل الإضاءة"><i class="fa-solid fa-sun"
+                        id="themeIcon"></i></button>
+                <div>
+                    <div class="nav-user-name">م. علي سامي عباس</div>
+                    <div class="nav-user-role">Control & Automation</div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="dashboard-grid" id="grid">
+            <!-- Infrastructure Panel -->
+            <div class="panel" id="panel-infra">
+                <div class="panel-h"><i class="fa-solid fa-droplet"></i> البنية التحتية والري</div>
+                <div style="font-size:12px;">ضغط الأنابيب: <span id="pVal" style="color:var(--blue);font-weight:600">1.4
+                        Bar</span></div>
+                <div class="bar-bg">
+                    <div class="bar-fill" style="width:70%;"></div>
+                </div>
+                <div style="font-size:12px;margin-top:12px;">رطوبة التربة: <span id="mPerc"
+                        style="font-weight:600">0%</span></div>
+                <div class="bar-bg">
+                    <div id="mBar" class="bar-fill"></div>
+                </div>
+                <button class="t-btn" style="margin-top:auto;" onclick="startIrrigation()"><i class="fa-solid fa-water"
+                        style="margin-left:6px"></i>بدء الري الذكي</button>
+            </div>
+
+            <!-- Security Panel -->
+            <div class="panel" id="panel-security">
+                <div class="panel-h"><i class="fa-solid fa-video"></i> الأمن والتعرف البصري</div>
+                <div class="vid-frame">
+                    <div class="scan-line"></div>
+                    <video id="webcam" autoplay playsinline muted></video>
+                </div>
+                <button class="t-btn t-btn-red" style="margin-top:10px;" onclick="simulateEmergencyOnMap()"><i
+                        class="fa-solid fa-radar" style="margin-left:6px"></i>بدء فحص الحالات الطارئة</button>
+            </div>
+
+            <!-- Emergency Panel -->
+            <div class="panel" id="panel-emergency">
+                <div class="panel-h"><i class="fa-solid fa-bell"></i> الحالات الطارئة</div>
+                <div id="emergencyInfo"
+                    style="margin-top:12px; margin-bottom: 15px; padding:10px;background:rgba(0,0,0,0.3);border-radius:10px;font-size:12px;max-height:100px;overflow-y:auto;line-height:1.8;color:var(--text);display:none;">
+                    <div id="emergencyTitle" style="color:var(--red);font-weight:bold;margin-bottom:6px;"></div>
+                    <div id="emergencyDesc"></div>
+                    <div id="emergencyLocation" style="font-size:11px;color:var(--blue);margin-top:6px;"></div>
+                </div>
+                <button class="t-btn t-btn-red" style="margin-top:12px;" onclick="simulateEmergencyOnMap()"><i
+                        class="fa-solid fa-radar" style="margin-left:6px"></i>فحص الحالات الطارئة</button>
+            </div>
+
+            <!-- AI Assistant Panel -->
+            <div class="panel" id="panel-ai" style="grid-column:span 2;">
+                <div class="panel-h"><i class="fa-solid fa-robot"></i> المساعد المهندس ذكي [ THAKI AI ]</div>
+                <div class="ai-shell" id="termLog">أهلاً بك مهندس علي. أنا أستمع لأوامرك الصوتية أو النصية...</div>
+                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                    <input type="text" id="userInput" placeholder="شغل المكيف، أطفي الإنارة..." inputmode="text"
+                        onkeypress="if(event.key==='Enter'){event.preventDefault();handleText();}" autocomplete="off"
+                        spellcheck="false">
+                    <button class="t-btn" style="width:44px;flex-shrink:0;min-width:44px;padding:0;"
+                        onclick="handleText()" title="إرسال" aria-label="إرسال الأمر"><i
+                            class="fa-solid fa-paper-plane"></i></button>
+                    <button id="micBtn" class="t-btn"
+                        style="width:44px;flex-shrink:0;min-width:44px;padding:0;border-color:var(--gold);"
+                        onclick="startVoice()" title="صوت" aria-label="تسجيل صوتي"><i
+                            class="fa-solid fa-microphone"></i></button>
+                </div>
+            </div>
+
+            <!-- Power Panel -->
+            <div class="panel" id="panel-power">
+                <div class="panel-h"><i class="fa-solid fa-plug"></i> التحكم بالطاقة</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <button id="lBtn" class="t-btn t-btn-on toggle-btn" onclick="toggle('lBtn', 'الإنارة')"
+                        title="الإنارة" aria-label="تشغيل الإنارة"><span class="toggle-dot"></span><i
+                            class="fa-solid fa-lightbulb" style="margin-left:6px"></i><span class="toggle-text">الإنارة:
+                            ON</span></button>
+                    <button id="acBtn" class="t-btn t-btn-on toggle-btn" onclick="toggle('acBtn', 'التكييف')"
+                        title="التكييف" aria-label="تشغيل التكييف"><span class="toggle-dot"></span><i
+                            class="fa-solid fa-snowflake" style="margin-left:6px"></i><span class="toggle-text">التكييف:
+                            ON</span></button>
+                </div>
+                <button class="t-btn t-btn-red" style="margin-top:auto;" onclick="safeShutdown()"><i
+                        class="fa-solid fa-power-off" style="margin-left:6px"></i>إنهاء الدوام (إغلاق ذكي)</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function toggle(id, name) {
+            const btn = document.getElementById(id);
+            const textSpan = btn.querySelector('.toggle-text');
+            const isTurningOn = !btn.classList.contains('t-btn-on');
+
+            if (isTurningOn) {
+                btn.classList.add('t-btn-on');
+                textSpan.innerText = `${name}: ON`;
+                speak(`تم تشغيل ${name}`);
+            } else {
+                btn.classList.remove('t-btn-on');
+                textSpan.innerText = `${name}: OFF`;
+                speak(`تم إطفاء ${name}`);
+            }
+        }
+        let isReady = false;
+        const synth = window.speechSynthesis;
+        const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+        let recognition = SpeechRecognition ? new SpeechRecognition() : null;
+
+        if (recognition) {
+            recognition.lang = 'ar-SA';
+            recognition.onresult = (e) => {
+                let cmd = e.results[0][0].transcript;
+                document.getElementById('userInput').value = cmd;
+                processCommand(cmd);
+                resetMic();
+            };
+        }
+
+        // 1. تشغيل النظام
+        async function initSystem(role) {
+            // Show boot progress
+            const bootProgress = document.getElementById('bootProgress');
+            const bootBar = document.getElementById('bootBar');
+            bootProgress.style.display = 'block';
+
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += Math.random() * 30;
+                if (progress > 100) progress = 100;
+                bootBar.style.width = progress + '%';
+            }, 200);
+
+            setTimeout(() => {
+                clearInterval(progressInterval);
+                bootBar.style.width = '100%';
+
+                setTimeout(() => {
+                    document.getElementById('boot-screen').style.opacity = '0';
+                    setTimeout(() => document.getElementById('boot-screen').style.display = 'none', 500);
+                }, 300);
+            }, 1000);
+
+            isReady = true;
+
+            // تطبيق الصلاحيات فور الدخول
+            applyPermissions(role);
+
+            let welcomeMsg = "";
+            if (role === 'admin') welcomeMsg = "أهلاً بك مهندس علي. لديك كامل صلاحيات النظام.";
+            if (role === 'head') welcomeMsg = "سيادة رئيس القسم، تم تفعيل واجهة المراقبة.";
+            if (role === 'security') welcomeMsg = "تم تسجيل دخول الأمن الجامعي. أنظمة الرصد مفعلة.";
+            if (role === 'worker') welcomeMsg = "تم تسجيل الدخول الفني. أنظمة الري والطاقة جاهزة.";
+
+            setTimeout(() => speak(welcomeMsg), 1500);
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                document.getElementById('webcam').srcObject = stream;
+            } catch (err) { }
+
+            setInterval(() => {
+                document.getElementById('clock').innerText = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+
+                const sStatus = document.getElementById('server-status');
+                sStatus.innerText = "[ SYSTEM_LINK: ONLINE ]";
+                sStatus.style.color = "var(--green)";
+                sStatus.style.textShadow = "0 0 5px var(--green)";
+            }, 1000);
+        }
+
+        function applyPermissions(role) {
+            if (role === 'admin') return;
+
+            if (role === 'head') {
+                document.getElementById('nav-infra').style.display = 'none';
+                document.getElementById('nav-power').style.display = 'none';
+                document.getElementById('panel-infra').style.display = 'none';
+                document.getElementById('panel-power').style.display = 'none';
+            }
+
+            if (role === 'security') {
+                document.getElementById('nav-infra').style.display = 'none';
+                document.getElementById('nav-power').style.display = 'none';
+                document.getElementById('panel-infra').style.display = 'none';
+                document.getElementById('panel-power').style.display = 'none';
+                document.getElementById('panel-ai').style.display = 'none';
+                showView('security', document.getElementById('nav-security'));
+            }
+
+            if (role === 'worker') {
+                document.getElementById('nav-security').style.display = 'none';
+                document.getElementById('nav-emergency').style.display = 'none';
+                document.getElementById('panel-security').style.display = 'none';
+                document.getElementById('panel-emergency').style.display = 'none';
+                document.getElementById('panel-ai').style.display = 'none';
+                showView('infra', document.getElementById('nav-infra'));
+            }
+        }
+
+
+        // 2. التنقل المنفرد بين النوافذ
+        function showView(view) {
+            const grid = document.getElementById('grid');
+            const panels = document.querySelectorAll('.panel');
+            const btns = document.querySelectorAll('.nav-btn');
+
+            btns.forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            // Page transition effect
+            const transition = document.getElementById('pageTransition');
+            transition.classList.add('active');
+            setTimeout(() => transition.classList.remove('active'), 300);
+
+            if (view === 'all') {
+                grid.classList.remove('single-view');
+                panels.forEach(p => p.classList.remove('active-panel'));
+            } else {
+                grid.classList.add('single-view');
+                panels.forEach(p => p.classList.remove('active-panel'));
+                document.getElementById('panel-' + view).classList.add('active-panel');
+            }
+        }
+
+        // 3. معالجة الأوامر (صوت + شات)
+        function handleText() {
+            const input = document.getElementById('userInput');
+            if (input.value) {
+                processCommand(input.value);
+                input.value = "";
+            }
+        }
+
+        function processCommand(cmd) {
+            const text = cmd.toLowerCase();
+            addToLog(cmd, 'user');
+
+            if (text.includes("مكيف") || text.includes("تبريد")) {
+                if (text.includes("شغل") || text.includes("اون")) controlPower('acBtn', true, "المكيفات");
+                else controlPower('acBtn', false, "المكيفات");
+            }
+            else if (text.includes("اناره") || text.includes("ضوه") || text.includes("نور")) {
+                if (text.includes("شغل") || text.includes("اون")) controlPower('lBtn', true, "الإنارة");
+                else controlPower('lBtn', false, "الإنارة");
+            }
+            else {
+                speak("حاضر مهندس علي، جاري المعالجة.");
+            }
+        }
+
+        function controlPower(id, state, name) {
+            const btn = document.getElementById(id);
+            const textSpan = btn.querySelector('.toggle-text') || btn;
+            if (state) {
+                btn.classList.add('t-btn-on');
+                if (textSpan.querySelector) textSpan = textSpan.querySelector('.toggle-text') || btn;
+                if (textSpan.innerText !== undefined) textSpan.innerText = `${name}: ON`;
+                else btn.innerText = `${name}: ON`;
+                speak(`تم تشغيل ${name}`);
+            }
+            else {
+                btn.classList.remove('t-btn-on');
+                if (textSpan.querySelector) textSpan = textSpan.querySelector('.toggle-text') || btn;
+                if (textSpan.innerText !== undefined) textSpan.innerText = `${name}: OFF`;
+                else btn.innerText = `${name}: OFF`;
+                speak(`تم إطفاء ${name}`);
+            }
+        }
+
+        let emergencyIndex = 0;
+        const emergencies = [
+            { title: "بلاغ: حالة تحرش", msg: "تم رصد سلوك غير منضبط. إرسال الموقع الفوري للأمن ومكتب د. عيسى.", color: "var(--red)" },
+            { title: "رصد حالة إغماء", msg: "تم رصد سقوط مفاجئ في الممر. جاري الاتصال بـ 911 فوراً.", color: "var(--red)" },
+            { title: "تنبيه: تدخين محظور", msg: "تم رصد دخان تبغ في المختبر. تسجيل مخالفة انضباطية آلية.", color: "var(--gold)" },
+            { title: "تحذير: سلاح ناري", msg: "جسم مشبوه (سلاح) مرصود! تفعيل بروتوكول الإغلاق والاتصال بـ 911.", color: "var(--red)" }
+        ];
+
+        function simulateEmergency() {
+            const e = emergencies[emergencyIndex];
+            const display = document.getElementById('eDisplay');
+            const body = document.getElementById('main-body');
+
+            body.classList.add('alert-flash');
+            if (display) {
+                display.innerHTML = `<b style="color:${e.color}">${e.title}</b><br>${e.msg}`;
+            }
+
+            speak(e.title);
+
+            setTimeout(() => {
+                body.classList.remove('alert-flash');
+                emergencyIndex = (emergencyIndex + 1) % emergencies.length;
+            }, 4000);
+        }
+        // 5. إنهاء الدوام (شرط الحضور)
+        function safeShutdown() {
+            speak("جاري فحص خلو المبنى...");
+            setTimeout(() => {
+                speak("تنبيه مهندس علي، الكاميرا ترصد وجود طلاب. تم إلغاء الإطفاء التلقائي لسلامتهم.");
+                addToLog("تم رصد حضور - إلغاء الإغلاق", "ai");
+            }, 2000);
+        }
+
+        // --- وظائف مساعدة ---
+
+        let voices = [];
+
+        function loadVoices() {
+            voices = window.speechSynthesis.getVoices();
+        }
+
+        loadVoices();
+        if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speak(t) {
+            if (!isReady) return;
+
+            window.speechSynthesis.cancel();
+
+            const m = new SpeechSynthesisUtterance(t);
+
+            if (voices.length === 0) {
+                voices = window.speechSynthesis.getVoices();
+            }
+
+            let selectedVoice = voices.find(v => v.lang.startsWith('ar') || v.name.toLowerCase().includes('arabic') || v.name.toLowerCase().includes('ar-'))
+                || voices.find(v => v.name.includes('Google') && v.lang.includes('ar'));
+
+            if (selectedVoice) {
+                m.voice = selectedVoice;
+            }
+
+            m.lang = 'ar-SA';
+            m.pitch = 1.0;
+            m.rate = 0.95;
+            m.volume = 1;
+
+            window.speechSynthesis.speak(m);
+            addToLog(t, 'ai');
+        }
+
+        function toggleTheme() {
+            const body = document.getElementById('main-body');
+            const icon = document.getElementById('themeIcon');
+            if (body.classList.contains('light-theme')) {
+                body.classList.remove('light-theme');
+                icon.classList.replace('fa-moon', 'fa-sun');
+                speak('تم تفعيل الوضع الليلي');
+            } else {
+                body.classList.add('light-theme');
+                icon.classList.replace('fa-sun', 'fa-moon');
+                speak('تم تفعيل الوضع النهاري');
+            }
+        }
+
+        function addToLog(t, type) {
+            const log = document.getElementById('termLog');
+            if (!log) return;
+            const color = type === 'ai' ? 'var(--blue)' : 'var(--gold)';
+            log.innerHTML += `<br><span style="color:${color}">[${type === 'ai' ? 'ذكي' : 'أنت'}]:</span> ${t}`;
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function startVoice() {
+            if (!recognition) return;
+            recognition.start();
+            const micBtn = document.getElementById('micBtn');
+            if (micBtn) micBtn.style.background = "var(--red)";
+            speak("أسمعك الآن مهندس علي");
+        }
+
+        function resetMic() {
+            const micBtn = document.getElementById('micBtn');
+            if (micBtn) micBtn.style.background = "transparent";
+        }
+        function startIrrigation() {
+            document.getElementById('mBar').style.width = "85%";
+            document.getElementById('mPerc').innerText = "85%";
+            speak("تم تشغيل مضخات الري. ضغط الأنابيب مستقر عند 1.4 بار.");
+        }
+
+        function checkConnection() {
+            const s = document.getElementById('server-status');
+            if (navigator.onLine) { s.innerText = "[ SYSTEM_LINK: ONLINE ]"; s.style.color = "var(--green)"; }
+            else { s.innerText = "[ SYSTEM_LINK: OFFLINE - LOCAL MODE ]"; s.style.color = "var(--gold)"; }
+        }
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('تم تشغيل محرك التطبيق بنجاح!'))
+                    .catch(err => console.log('هناك مشكلة في المحرك: ', err));
+            });
+        }
+
+        // === Ripple Effect (تأثير الموجة الحقيقي) ===
+        document.querySelectorAll('.t-btn').forEach(btn => {
+            btn.addEventListener('click', function (e) {
+                const rect = this.getBoundingClientRect();
+                const ripple = document.createElement('span');
+                ripple.className = 'ripple-effect';
+                ripple.style.left = (e.clientX - rect.left) + 'px';
+                ripple.style.top = (e.clientY - rect.top) + 'px';
+                this.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // === Floating Particles (جزيئات الخلفية) ===
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.top = Math.random() * 100 + '%';
+                p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+                p.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                p.style.animationDelay = (Math.random() * 10) + 's';
+                p.style.opacity = Math.random() * 0.3 + 0.05;
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+    </script>
+
+    <script>
+        // ===== الحالات الطارئة =====
+        const emergencyScenarios = [
+            {
+                title: "🚨 بلاغ: حالة تحرش",
+                desc: "تم رصد سلوك غير منضبط. تم ارسال البلاغ الى مكتب د. عيسى واستدعاء الامن فوراً.",
+                location: "الممر الرئيسي",
+                color: "#ef5350"
+            },
+            {
+                title: "⚠️ تنبيه: تدخين محظور",
+                desc: "تم رصد دخان تبغ. تم ارسال البلاغ الى مكتب د. عيسى واستدعاء الامن.",
+                location: "الساحة الداخلية",
+                color: "#ffa726"
+            },
+            {
+                title: "🥊 تحذير: حالة مضاربة",
+                desc: "تم رصد اشتباك بالأيدي. تم ارسال البلاغ الى مكتب د. عيسى واستدعاء الامن فوراً.",
+                location: "الكافتيريا",
+                color: "#ef5350"
+            },
+            {
+                title: "🚑 حالة طارئة: إغماء طالب",
+                desc: "تم رصد سقوط طالب مغشياً عليه. تم تدقيق المعلومات وإرسالها إلى 911 لبعث سيارة الإسعاف فوراً.",
+                location: "بوابة المبنى الجنوبي",
+                color: "#ff6b6b"
+            },
+            {
+                title: "🔥 كارثة: حريق في المبنى",
+                desc: "تم رصد ألسنة لهب ودخان. تم تدقيق المعلومات وإرسالها إلى 911 لبعث فرق الإطفاء والدفاع المدني فوراً.",
+                location: "المختبر الرئيسي",
+                color: "#ff3d00"
+            },
+            {
+                title: "🔫 تحذير أمني خطير: هجوم مسلح",
+                desc: "تم رصد شخص يحمل سلاحاً نارياً. تم تدقيق المعلومات وإرسالها إلى 911 لبعث قوات الشرطة والتدخل السريع.",
+                location: "المدخل الرئيسي للكلية",
+                color: "#d50000"
+            }
+        ];
+
+        function simulateEmergencyOnMap() {
+            // اختيار حالة عشوائية
+            const randomIdx = Math.floor(Math.random() * emergencyScenarios.length);
+            const emergency = emergencyScenarios[randomIdx];
+
+            // عرض معلومات الحالة
+            const infoDiv = document.getElementById('emergencyInfo');
+            document.getElementById('emergencyTitle').innerText = emergency.title;
+            document.getElementById('emergencyDesc').innerText = emergency.desc;
+            document.getElementById('emergencyLocation').innerText = `📍 الموقع: ${emergency.location}`;
+            infoDiv.style.display = 'block';
+
+            // تأثير الفلاش
+            const body = document.getElementById('main-body');
+            body.classList.add('alert-flash');
+            setTimeout(() => body.classList.remove('alert-flash'), 4000);
+
+            // الإعلام الصوتي
+            speak(`تنبيه: ${emergency.title}`);
+            addToLog(emergency.title, 'ai');
+        }
+    </script>
+</body>
+
+</html>
